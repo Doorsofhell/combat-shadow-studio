@@ -486,6 +486,7 @@ function AudioSection() {
  */
 function CoachSection({ leaveTo }: { leaveTo: (to: string) => void }) {
   const chosen = useChosenCoach();
+  const discipline = useProfile((s) => s.profile.mainDiscipline);
   const coach = ALL_COACHES.find((c) => c.id === chosen);
   return (
     <div className="cpn-sec" data-section="coach" data-testid="cp-coach">
@@ -494,7 +495,7 @@ function CoachSection({ leaveTo }: { leaveTo: (to: string) => void }) {
         <span>Ton coach</span>
         <small className="cpn-coach-nick">{coach ? `« ${coach.nickname} »` : ''}</small>
       </div>
-      <CoachRow value={chosen} onPick={pickChampion} testIdOf={(c) => `cp-coach-${c.id}`} label="Coach" />
+      <CoachRow value={chosen} onPick={pickChampion} testIdOf={(c) => `cp-coach-${c.id}`} label="Coach" discipline={discipline} />
       <button type="button" className="cpn-link" onClick={() => leaveTo('/coach')} data-testid="cp-coach-gallery">
         Voir les coachs en grand
         <AppIcon id="chevron" size={14} />
