@@ -1,8 +1,12 @@
+import { lazy, Suspense } from 'react';
 import { ALL_COACHES, type ChampionCoach } from '../../domain/coaches/catalog';
+import type { DisciplineId } from '../../domain/types';
 import { AppIcon } from '../icons';
 import { CoachProTag, ProLock, useProGate } from '../premium/PremiumMarker';
 import { ITEM_RIGHT, canOpenCoach, isPremiumCoach } from '../../monetization/premiumItems';
 import './coach-row.css';
+
+const CoachLive = lazy(() => import('./CoachLive'));
 
 /**
  * 2.7 (Youssef, 2026-11-24: « c'est compliqué de choisir le coach et de le visualiser, je veux que ça soit plus
@@ -12,6 +16,9 @@ import './coach-row.css';
  * without names on the coach screen).
  *
  * `value` is the coach shown as chosen; `mine` the coach the user has (a small mark, when it differs from `value`).
+ *
+ * 2.14.0 (Youssef, 2026-12-02): with `discipline`, the chosen coach's window shows the live 3D scene of the Accueil (CoachLive), in the
+ * outfit of that discipline and following it when it changes; the five others keep their face. One scene for the whole row.
  */
 export function CoachRow({
   value,
@@ -19,14 +26,18 @@ export function CoachRow({
   testIdOf,
   mine,
   label = 'Choix du coach',
+  discipline,
 }: {
   value: string | null;
   onPick: (c: ChampionCoach) => void;
   testIdOf: (c: ChampionCoach) => string;
   mine?: string | null;
   label?: string;
+  /** the discipline whose outfit the chosen coach wears in its 3D window; without it the faces only */
+  discipline?: DisciplineId;
 }) {
   const gate = useProGate();
+  const liveAt = discipline && value ? ALL_COACHES.findIndex((c) => c.id === value && canOpenCoach(c.id)) : -1;
   return (
     <div className="crow" role="radiogroup" aria-label={label}>
       {ALL_COACHES.map((c) => {
@@ -64,6 +75,13 @@ export function CoachRow({
           </button>
         );
       })}
+      {liveAt >= 0 && discipline && value && (
+        <span className="crow-live" style={{ gridColumn: liveAt + 1 }} aria-hidden data-testid="coach-live" data-discipline={discipline}>
+          <Suspense fallback={null}>
+            <CoachLive championId={value} discipline={discipline} />
+          </Suspense>
+        </span>
+      )}
     </div>
   );
 }

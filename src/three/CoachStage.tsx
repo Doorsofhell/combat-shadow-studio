@@ -114,6 +114,11 @@ export interface CoachStageProps {
    * it the stage is exactly the one of 2.0.
    */
   atmosphere?: { value: CoachAtmosphere; name: string };
+  /**
+   * 2.14.0: a small secondary window (the coach choice's thumbnail): it does not write the probes of the end-to-end tests
+   * (camera, stage), which belong to the main stage of the screen, and it fits the whole coach in its frame
+   */
+  quiet?: boolean;
 }
 
 /**
@@ -229,7 +234,7 @@ export function CoachStage(props: CoachStageProps) {
   // room: he stays hidden until the room has drawn its first image, or failed, or ROOM_WAIT_MS have passed (a slow
   // phone never keeps the coach away for long)
   useState(() => {
-    (window as unknown as { __cssStage?: object }).__cssStage = {};
+    if (!props.quiet) (window as unknown as { __cssStage?: object }).__cssStage = {};
   });
   const [roomUp, setRoomUp] = useState<string | null>(null);
   const [roomLate, setRoomLate] = useState<string | null>(null);
@@ -426,7 +431,8 @@ export function CoachStage(props: CoachStageProps) {
             cinematic={q === 'haute' && !room && !arActive && !vive && !props.atmosphere}
             room={room}
             customLights={!!props.atmosphere}
-            autoFit={!!props.atmosphere}
+            autoFit={!!props.atmosphere || !!props.quiet}
+            quiet={props.quiet}
           />
         )}
         {room && (

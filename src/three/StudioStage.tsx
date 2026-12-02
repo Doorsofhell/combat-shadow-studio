@@ -31,6 +31,8 @@ export interface StageView {
 
 export interface StudioStageProps {
   children?: ReactNode;
+  /** 2.14.0: a small secondary window does not write the camera probe of the tests (see CoachStage) */
+  quiet?: boolean;
   /** legacy: horizontal angle in degrees when no view is given */
   cameraAngle?: number;
   view?: StageView;
@@ -195,7 +197,7 @@ const corner = new Vector3();
  * (computed from the real animation), from the requested angle, and glides to a new angle
  * instead of cutting. In free mode the user turns around the coach with a finger.
  */
-export function StudioStage({ children, cameraAngle = 35, view, quality, zoom = 1, focusY, follow, envelope, origin, orbit = false, free = false, turnOnly = false, onUserOrbit, dark = false, shadows = false, vive = false, mood = false, cinematic = false, room = null, customLights = false, autoFit = false }: StudioStageProps) {
+export function StudioStage({ children, cameraAngle = 35, view, quality, zoom = 1, focusY, follow, envelope, origin, orbit = false, free = false, turnOnly = false, onUserOrbit, dark = false, shadows = false, vive = false, mood = false, cinematic = false, room = null, customLights = false, autoFit = false, quiet = false }: StudioStageProps) {
   const { camera, size } = useThree();
   const controls = useRef<OrbitControlsImpl>(null);
   const cur = useRef<{ az: number; el: number; dist: number; target: Vector3 } | null>(null);
@@ -288,7 +290,7 @@ export function StudioStage({ children, cameraAngle = 35, view, quality, zoom = 
       s.dist = off.length();
       s.az = Math.atan2(off.x, off.z);
       s.el = Math.asin(Math.max(-1, Math.min(1, off.y / Math.max(1e-6, s.dist))));
-      probe(s, o, true);
+      if (!quiet) probe(s, o, true);
       return;
     }
     let dAz = az - s.az;
@@ -305,7 +307,7 @@ export function StudioStage({ children, cameraAngle = 35, view, quality, zoom = 
     // canvas kept free at the bottom, for the tests: the instructions band must stay under the feet
     cam.updateMatrixWorld();
     floorPt.set(s.target.x, 0, s.target.z).project(cam);
-    probe(s, o, false, { insetBottom: ins?.bottom ?? 0, floorY: (1 - floorPt.y) / 2 });
+    if (!quiet) probe(s, o, false, { insetBottom: ins?.bottom ?? 0, floorY: (1 - floorPt.y) / 2 });
   });
 
   const hi = quality === 'haute';
