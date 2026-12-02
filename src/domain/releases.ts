@@ -49,6 +49,17 @@ const withCategories = (r: Draft): Release => ({ ...r, categories: ORDER.filter(
 export const RELEASES: readonly Release[] = (
   [
     {
+      version: '2.13.2',
+      releaseDate: '2026-12-02',
+      title: 'Shorts nets dès le premier chargement',
+      isMajor: false,
+      changes: [
+        { category: 'coachs', text: 'Les shorts des coachs ne paraissent plus déchirés au premier chargement : l’ourlet est propre dès la première image, sans avoir à relancer l’application.' },
+        { category: 'ameliorations', text: 'Sous « Pour toi », les raccourcis sont centrés sur l’écran du téléphone quand ils tiennent tous.' },
+      ],
+      links: [],
+    },
+    {
       version: '2.13.1',
       releaseDate: '2026-11-27',
       title: 'Des cous plus naturels et les visages d’Amara et d’Inaya d’avant',

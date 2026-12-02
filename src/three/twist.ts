@@ -299,6 +299,15 @@ interface Driven {
   axisChild?: Vector3;
 }
 
+/**
+ * Geometries whose weights already went through the helpers. A WeakSet and not a flag in `userData`: a clone shares
+ * the `userData` object of the geometry it copies (three: `this.userData = source.userData`), so the flag written on
+ * a copy leaked to the loaded model and to every later copy. Whether the body and each garment were twisted then
+ * depended on how many times the coach had been built before (first load: garments twisted on a body that was
+ * not, hems torn; after a refresh: all untwisted). 2.13.2
+ */
+const TWISTED = new WeakSet<object>();
+
 export class TwistRig {
   readonly helpers: Bone[] = [];
   private driven: Driven[] = [];
@@ -394,7 +403,7 @@ export class TwistRig {
   /** binds a skinned mesh (body or garment) of this scene to the helpers: weights redistributed, skeleton widened */
   bind(mesh: SkinnedMesh): number {
     const g = mesh.geometry;
-    if (g.userData.cssTwisted || !mesh.skeleton) return 0;
+    if (TWISTED.has(g) || !mesh.skeleton) return 0;
     const si = g.getAttribute('skinIndex');
     const sw = g.getAttribute('skinWeight');
     const pos = g.getAttribute('position');
@@ -414,7 +423,7 @@ export class TwistRig {
     REST_SKIN.set(g, { index: si, weight: sw });
     g.setAttribute('skinIndex', new BufferAttribute(out.joints, 4));
     g.setAttribute('skinWeight', new BufferAttribute(out.weights, 4));
-    g.userData.cssTwisted = true;
+    TWISTED.add(g);
     // the meshes that shared a skeleton (body, head, eyes of one model) share the widened one too
     let wide = this.widened.get(skel);
     if (!wide) {

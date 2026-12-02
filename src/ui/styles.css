@@ -4572,6 +4572,14 @@ html.stage-fs-open body {
 .home-rounds::-webkit-scrollbar {
   display: none;
 }
+/* 2.13.2: the shortcuts sit in the middle of the screen when they all fit, and still scroll from the left when they do
+   not (auto margins on the ends: nothing is cut off, unlike justify-content: center) */
+.home-rounds > :first-child {
+  margin-inline-start: auto;
+}
+.home-rounds > :last-child {
+  margin-inline-end: auto;
+}
 .home-round {
   flex: none;
   width: 68px;
