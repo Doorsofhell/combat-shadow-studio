@@ -1,5 +1,5 @@
 import { ALL_COACHES, CHAMPIONS, championFor, type ChampionCoach } from '../../domain/coaches/catalog';
-import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CoachUniverseStage, atmosphereOf, universeVars } from '../coach-universe/CoachUniverse';
 import type { GlyphId } from '../icons/glyphs';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -16,6 +16,8 @@ import '../coach-row/coach-row.css';
 import { useRights } from '../../monetization/rights';
 import { ITEM_RIGHT, canOpenCoach, isPremiumCoach } from '../../monetization/premiumItems';
 import { CoachRow } from '../coach-row/CoachRow';
+
+const CoachLive = lazy(() => import('../coach-row/CoachLive'));
 
 /** the four coaches (Kadir, Naël, Amara, Inaya; 1.37: Axel and Kaila removed). The stored coach stays 'homme' / 'femme', the profile's
  * `champion` names the coach of that body type. */
@@ -50,10 +52,11 @@ export function CoachPicker({ value, onChange }: { value?: string | null; onChan
   const stored = useChosenCoach();
   const current = value === undefined ? stored : value;
   const c = ALL_COACHES.find((x) => x.id === current) ?? null;
+  const mainDiscipline = useProfile((s) => s.profile.mainDiscipline);
   return (
     <div className="coach-sel">
       {/* 2.7 (option A « Un seul sélecteur, partout »): the same row of faces and names as the coach's panel */}
-      <CoachRow value={current} mine={value === undefined ? null : stored} onPick={(x) => (onChange ?? pickChampion)(x)} testIdOf={testIdOf} />
+      <CoachRow value={current} mine={value === undefined ? null : stored} onPick={(x) => (onChange ?? pickChampion)(x)} testIdOf={testIdOf} discipline={mainDiscipline} />
       {c ? (
         <section className="coach-sheet compact" data-testid={`coach-details-${c.id}`} aria-live="polite" aria-label={`Fiche de ${c.name}`}>
           <div className="who">
@@ -120,6 +123,18 @@ export function CoachSelect() {
     setMoving(false);
     setViewId(id);
   };
+  // 2.14.0: where the thumbnail of the coach looked at lies in the strip (the live window is laid over it)
+  const stripRef = useRef<HTMLDivElement>(null);
+  const [liveBox, setLiveBox] = useState<{ left: number; width: number } | null>(null);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const on = stripRef.current?.querySelector<HTMLElement>('.star-thumb[aria-checked="true"]');
+      setLiveBox((b) => (on && (b?.left !== on.offsetLeft || b?.width !== on.offsetWidth) ? { left: on.offsetLeft, width: on.offsetWidth } : b));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [viewId]);
   const go = (d: number) => show(ALL_COACHES[(i + d + ALL_COACHES.length) % ALL_COACHES.length].id);
   const disc = profile.mainDiscipline;
   // what the icon « le voir bouger » plays: the first three techniques of the discipline that are not the guard, a
@@ -301,11 +316,21 @@ export function CoachSelect() {
         </section>
       </div>
 
-      <div className="star-strip" role="radiogroup" aria-label="Les coachs">
+      <div className="star-strip" role="radiogroup" aria-label="Les coachs" ref={stripRef}>
+        {/* 2.14.0: one live 3D window for the whole strip, laid over the thumbnail of the coach looked at (it slides, never recreated) */}
+        {liveBox && canOpenCoach(c.id) && (
+          <span className="star-live" style={{ left: liveBox.left, width: liveBox.width }} aria-hidden data-testid="coach-live" data-discipline={disc}>
+            <span className="star-live-in">
+              <Suspense fallback={null}>
+                <CoachLive championId={c.id} discipline={disc} />
+              </Suspense>
+            </span>
+          </span>
+        )}
         {ALL_COACHES.map((x) => {
           const on = x.id === c.id;
           return (
-            <button key={x.id} type="button" role="radio" aria-checked={on} aria-label={`${x.name} « ${x.nickname} »${chosen === x.id ? ', ton coach' : ''}`} className={`star-thumb ${on ? 'on' : ''} ${chosen === x.id ? 'mine' : ''}`} onClick={() => show(x.id)} data-testid={testIdOf(x)}>
+            <button key={x.id} type="button" role="radio" aria-checked={on} aria-label={`${x.name} « ${x.nickname} »${chosen === x.id ? ', ton coach' : ''}`} className={`star-thumb ${on ? 'on' : ''} ${on && liveBox && canOpenCoach(x.id) ? 'has-live' : ''} ${chosen === x.id ? 'mine' : ''}`} onClick={() => show(x.id)} data-testid={testIdOf(x)}>
               <img src={x.portrait} alt="" loading="eager" />
               {/* 2.7 (option A « Un seul sélecteur »): each portrait carries the coach's name */}
               <span className="star-thumb-name" aria-hidden>

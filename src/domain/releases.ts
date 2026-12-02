@@ -49,6 +49,28 @@ const withCategories = (r: Draft): Release => ({ ...r, categories: ORDER.filter(
 export const RELEASES: readonly Release[] = (
   [
     {
+      version: '2.14.0',
+      releaseDate: '2026-12-02',
+      title: 'Ton coach en 3D dans sa petite fenêtre',
+      isMajor: false,
+      changes: [
+        { category: 'coachs', text: 'Sur l’écran « Ton coach », la petite fenêtre du coach regardé montre maintenant la scène 3D, avec la tenue de ta discipline. Elle change quand tu changes de discipline et glisse d’un coach à l’autre.' },
+        { category: 'ameliorations', text: 'La rangée de coachs des Options du coach, de Réglages et de Bienvenue fait de même pour le coach choisi. Les autres gardent leur visage, pour que le téléphone reste fluide.' },
+      ],
+      links: [],
+    },
+    {
+      version: '2.13.2',
+      releaseDate: '2026-12-02',
+      title: 'Shorts nets dès le premier chargement',
+      isMajor: false,
+      changes: [
+        { category: 'coachs', text: 'Les shorts des coachs ne paraissent plus déchirés au premier chargement : l’ourlet est propre dès la première image, sans avoir à relancer l’application.' },
+        { category: 'ameliorations', text: 'Sous « Pour toi », les raccourcis sont centrés sur l’écran du téléphone quand ils tiennent tous.' },
+      ],
+      links: [],
+    },
+    {
       version: '2.13.1',
       releaseDate: '2026-11-27',
       title: 'Des cous plus naturels et les visages d’Amara et d’Inaya d’avant',

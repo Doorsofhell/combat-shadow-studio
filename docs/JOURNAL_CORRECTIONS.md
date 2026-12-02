@@ -6484,6 +6484,49 @@ ci-dessus sont publiées ensemble en v0.28.0 (pas de publication séparée de la
   `npx vitest run` (1 915 réussis, 1 ignoré) : TEST RÉUSSI ; `npm run build` : TEST RÉUSSI ; Playwright : NON APPLICABLE (aucun changement de l'application).
 - **Restauration** : branche `restauration/avant-impeccable` (= 2.11.1, `aff1793c`).
 
+## 2026-12-02 · v2.14.0 · Humaniser les coachs : la petite fenêtre du coach en 3D, selon la discipline
+
+- **Demande** (Youssef, 02/12) : « utiliser la scène 3D dans les petites fenêtres de sélection de coach, dynamique à chaque changement de discipline ;
+  utilise toujours les composants déjà en place ; tout ce qui n'est plus utilisé doit être retiré de l'application publiée ». Choix sur carte : « Coach choisi en 3D,
+  autres en visage » (une seule scène, six scènes à la fois étant trop lourdes pour un portable : six tenues de 3 Mo par discipline).
+- **Constat vérifié** : deux séries de petites fenêtres, la bande de six vignettes de l'écran « Ton coach » (`CoachSelect`, classes `star-thumb`) et la rangée
+  `CoachRow` (Options du coach, Réglages, Bienvenue), montraient des images fixes (portrait / visage).
+- **Correction** : composant `CoachLive` (`src/ui/coach-row/CoachLive.tsx`) = le `CoachStage` existant (même scène, même moteur de garde, tenue de la discipline du
+  profil, mêmes protections `StageGuard`). Une seule scène par écran, posée sur la fenêtre du coach regardé ; elle glisse d'une fenêtre à l'autre sans être recréée
+  (mesuré : même canvas après un changement de coach) et suit la discipline du profil. Le visage reste dessous tant que la scène n'a pas dessiné. Nouvelle prop
+  `quiet` de `CoachStage`/`StudioStage` : la fenêtre secondaire n'écrit pas les sondes des tests (caméra, scène) et cadre le coach entier (`autoFit`), sans ambiance
+  (emblème et fumée invisibles à cette taille, textures propres à chaque ambiance).
+- **Fichiers** : `src/ui/coach-row/{CoachLive.tsx,CoachRow.tsx,coach-row.css}`, `src/ui/screens/CoachSelect.tsx`, `src/ui/coach-panel/CoachPanel.tsx`,
+  `src/three/{CoachStage,StudioStage}.tsx`, `src/ui/styles.css`, `src/domain/releases.ts`, `package.json`, README/ETAT (docs:sync).
+- **Code retiré** : rien n'est devenu inutile par ce lot (les visages et portraits servent encore de repli et pour les cinq autres coachs). Un audit des fichiers
+  de `public/` jamais cités n'a pas été fait : une simple recherche de noms est trompeuse (miniatures, encyclopédie, emblèmes sont nommés dynamiquement) ; il
+  demande un lot à part, sans rien supprimer à l'aveugle.
+- **Limites** : dans la bande (56 px de haut), le coach entier est petit, car la règle permanente « le coach reste entièrement visible » est gardée. Vérifié en
+  Chromium sans carte graphique ; à confirmer sur ton téléphone.
+- **Restauration** : branche `restauration/avant-coach-3d-v2133` (= 2.13.2, d1a872c).
+- **Tests** : tsc propre ; Vitest 1918 réussis, 1 ignoré (TEST RÉUSSI) ; Playwright choix-coach-v270 et selection-coach-v4 : 10 réussis ; coachs-v160 : 6 réussis,
+  le test 360x640 a échoué une fois avec deux processus en parallèle (touche « Le voir bouger ») puis réussi seul, avec et sans le changement (TEST RÉUSSI en seul processus) ;
+  CI : Playwright informatif.
+
+## 2026-12-02 · v2.13.2 · Humaniser les coachs : shorts « déchirés » au premier chargement, raccourcis centrés
+
+- **Signalement** (Youssef, 02/12, captures du téléphone sur la 2.13.1) : « Naël, premier chargement short déchiré, après refresh tout est OK. Pareil Kadir, pareil
+  tous les coachs » ; et : « les icônes sous Pour toi centrées, pour que ce soit clean sur portable ».
+- **Constat vérifié** : reproduit en retardant de 6 s le fichier de tenue (`tenues/mma.glb`) sur l'Accueil de la 2.13.1 (Chromium swiftshader) : ourlet du short
+  déchiré, peau visible ; tenue chargée tout de suite : ourlet propre ; avec `?torsion=0` le défaut disparaît. Cause : `TwistRig.bind` (`src/three/twist.ts`, 2.5.0)
+  marquait la géométrie liée dans `geometry.userData.cssTwisted`, or un clone de géométrie PARTAGE l'objet `userData` de l'original (three r186 :
+  `this.userData = source.userData`). Le marquage d'une copie passait au modèle chargé et à toutes les copies suivantes : corps et pièces de tenue étaient liés
+  ou non aux 22 os de torsion selon le nombre de fois où le coach avait déjà été construit. Mesuré : corps non lié (80 os) + short lié (102 os) = ourlet déchiré ;
+  les deux non liés (état « après refresh ») = propre mais sans torsion. Le défaut touche donc tous les coachs et toutes les tenues.
+- **Correction** : le marquage devient un `WeakSet` de géométries (`TWISTED`, `src/three/twist.ts`), qui ne se propage pas aux copies. Le corps et chaque pièce de
+  tenue sont maintenant toujours liés aux os de torsion, quel que soit l'ordre ou la vitesse de chargement (mesuré : 102 os partout, sauf les protège-tibias sans
+  pondération concernée, 80, identiques dans les deux cas). Raccourcis « Pour toi » : marges automatiques aux deux bouts de `.home-rounds` (centrés quand tout tient,
+  défilement depuis la gauche sinon ; `src/ui/styles.css`, aucune valeur de DESIGN.md modifiée).
+- **Fichiers** : `src/three/twist.ts`, `src/three/__tests__/torsion-partage-v2132.test.ts` (nouveau : échoue avant, passe après), `src/ui/styles.css`,
+  `src/domain/releases.ts`, `package.json`, README/ETAT (docs:sync).
+- **Limites** : vérifié en Chromium sans carte graphique ; à confirmer sur ton téléphone au premier chargement après la mise en ligne (fermer complètement l'application avant).
+- **Restauration** : branche `restauration/avant-torsion-v2132` (= 2.13.1, 589e201).
+
 ## 2026-11-27 · v2.13.1 · Humaniser les coachs : cous « autruche » et visages d'Amara et d'Inaya
 
 - **Signalement** (Youssef, 27/11, captures du téléphone sur la 2.12.0) : « régression sur les cous, on dirait une autruche », sur tous les coachs ;
