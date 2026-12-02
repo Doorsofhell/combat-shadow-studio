@@ -6484,6 +6484,25 @@ ci-dessus sont publiées ensemble en v0.28.0 (pas de publication séparée de la
   `npx vitest run` (1 915 réussis, 1 ignoré) : TEST RÉUSSI ; `npm run build` : TEST RÉUSSI ; Playwright : NON APPLICABLE (aucun changement de l'application).
 - **Restauration** : branche `restauration/avant-impeccable` (= 2.11.1, `aff1793c`).
 
+## 2026-12-02 · v2.13.2 · Humaniser les coachs : shorts « déchirés » au premier chargement, raccourcis centrés
+
+- **Signalement** (Youssef, 02/12, captures du téléphone sur la 2.13.1) : « Naël, premier chargement short déchiré, après refresh tout est OK. Pareil Kadir, pareil
+  tous les coachs » ; et : « les icônes sous Pour toi centrées, pour que ce soit clean sur portable ».
+- **Constat vérifié** : reproduit en retardant de 6 s le fichier de tenue (`tenues/mma.glb`) sur l'Accueil de la 2.13.1 (Chromium swiftshader) : ourlet du short
+  déchiré, peau visible ; tenue chargée tout de suite : ourlet propre ; avec `?torsion=0` le défaut disparaît. Cause : `TwistRig.bind` (`src/three/twist.ts`, 2.5.0)
+  marquait la géométrie liée dans `geometry.userData.cssTwisted`, or un clone de géométrie PARTAGE l'objet `userData` de l'original (three r186 :
+  `this.userData = source.userData`). Le marquage d'une copie passait au modèle chargé et à toutes les copies suivantes : corps et pièces de tenue étaient liés
+  ou non aux 22 os de torsion selon le nombre de fois où le coach avait déjà été construit. Mesuré : corps non lié (80 os) + short lié (102 os) = ourlet déchiré ;
+  les deux non liés (état « après refresh ») = propre mais sans torsion. Le défaut touche donc tous les coachs et toutes les tenues.
+- **Correction** : le marquage devient un `WeakSet` de géométries (`TWISTED`, `src/three/twist.ts`), qui ne se propage pas aux copies. Le corps et chaque pièce de
+  tenue sont maintenant toujours liés aux os de torsion, quel que soit l'ordre ou la vitesse de chargement (mesuré : 102 os partout, sauf les protège-tibias sans
+  pondération concernée, 80, identiques dans les deux cas). Raccourcis « Pour toi » : marges automatiques aux deux bouts de `.home-rounds` (centrés quand tout tient,
+  défilement depuis la gauche sinon ; `src/ui/styles.css`, aucune valeur de DESIGN.md modifiée).
+- **Fichiers** : `src/three/twist.ts`, `src/three/__tests__/torsion-partage-v2132.test.ts` (nouveau : échoue avant, passe après), `src/ui/styles.css`,
+  `src/domain/releases.ts`, `package.json`, README/ETAT (docs:sync).
+- **Limites** : vérifié en Chromium sans carte graphique ; à confirmer sur ton téléphone au premier chargement après la mise en ligne (fermer complètement l'application avant).
+- **Restauration** : branche `restauration/avant-torsion-v2132` (= 2.13.1, 589e201).
+
 ## 2026-11-27 · v2.13.1 · Humaniser les coachs : cous « autruche » et visages d'Amara et d'Inaya
 
 - **Signalement** (Youssef, 27/11, captures du téléphone sur la 2.12.0) : « régression sur les cous, on dirait une autruche », sur tous les coachs ;
