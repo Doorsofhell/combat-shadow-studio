@@ -6506,9 +6506,14 @@ ci-dessus sont publiées ensemble en v0.28.0 (pas de publication séparée de la
   Cause : la règle `.home-v2 :is(.home-ask, .home-row, .home-round, .home-go) svg` avait été retirée entière à cause de `.home-ask` (morte) dans son `:is()`. Remise sans `.home-ask`.
   Second passage : identique partout ; seul écart, la largeur du numéro de version « v2.14.1 » dans l'en-tête (Programmes : 4 écarts d'un pixel, présents aussi entre deux passages de l'ancienne version).
 - **Fichiers** : `src/ui/{styles.css,training/training.css,screens/train.css,screens/account/account.css,icons/icons.css}`, `_ARCHIVES_HORS_APPLICATION/{code-mort/…,inventaire-archives.md}`,
-  `src/boot/__tests__/modules-morts-v2141.test.ts`, `docs/ARCHITECTURE.md`, `src/domain/releases.ts`, `package.json`, README/ETAT (docs:sync).
+  `src/boot/__tests__/modules-morts-v2141.test.ts`, `docs/ARCHITECTURE.md`, `src/three/{CoachStage,CoachModel,PhotoCoach}.tsx`, `src/domain/releases.ts`, `package.json`, README/ETAT (docs:sync).
 - **Limite** : `scripts/archives-inventaire.py` n'a pas été repassé depuis la 1.56.4 et refuse un dossier archivé depuis (`anciens-modeles-3d/avant-coachs-fideles-v240/`) : section de l'inventaire
   ajoutée à la main, script à compléter plus tard.
+- **Régression de la 2.14.0 trouvée par la CI et corrigée dans ce lot** (aucun test affaibli) : la petite fenêtre 3D du coach (`CoachLive`) était une seconde scène complète. Elle posait
+  `data-coach` / `data-room` sur son canvas et réécrivait la sonde globale `window.__cssDress` (la tenue « attendue ») avec la discipline du profil. Résultat : `outfit-loading.spec:44`
+  voyait deux scènes (`[data-coach]` ambigu, puis « boxe » à la place de « muaythai »), sans effet visible pour l'utilisateur. Correctif : la prop `quiet` (déjà là pour les sondes de caméra)
+  coupe aussi `data-coach`/`data-room` (`CoachStage`), la sonde de première image (`CoachProbe`) et `__cssDress` (`PhotoCoach` via `CoachModel`). Vérifié : `outfit-loading`,
+  `training-layout:442` et `choix-coach-v270:47` réussis (TEST RÉUSSI). `panneau-coach:329` reste rouge sur CI comme avant (fluidité sans carte graphique).
 - **Restauration** : branche `restauration/avant-tri-v2141` (= 2.14.0, c198156).
 - **Tests** : tsc propre ; Vitest 1920 réussis, 1 ignoré (TEST RÉUSSI) ; build réussi ; comparaison des 12 écrans (TEST RÉUSSI) ; Playwright : CI (informatif).
 

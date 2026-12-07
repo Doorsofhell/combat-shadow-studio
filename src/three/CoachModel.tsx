@@ -67,6 +67,8 @@ export function prewarmCoach(coachId: string, outfit: OutfitId | null) {
 }
 
 export interface CoachModelProps {
+  /** 2.14.0: a secondary window (the coach choice's thumbnail) does not write the probes of the main stage (PhotoCoach) */
+  quiet?: boolean;
   coach: CoachId;
   quality: 'haute' | 'basse';
   /** the coach's look for the discipline (the photo avatar reads its leg length) */
@@ -106,6 +108,7 @@ export function CoachModel(props: CoachModelProps) {
       onRig={props.onRig}
       onFrame={props.onFrame}
       human={props.human}
+      quiet={props.quiet}
       draco={DRACO}
       extendLoader={patchJsonModels}
     />

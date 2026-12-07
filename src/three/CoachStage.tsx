@@ -388,8 +388,9 @@ export function CoachStage(props: CoachStageProps) {
     <Canvas
       onCreated={onCreated}
       shadows={realShadows ? 'soft' : false}
-      data-coach={shownCoach}
-      data-room={room?.id ?? 'aucune'}
+      // the probes of the tests find the main stage by these two attributes: the secondary window (quiet) must not carry them
+      data-coach={props.quiet ? undefined : shownCoach}
+      data-room={props.quiet ? undefined : (room?.id ?? 'aucune')}
       dpr={startDpr}
       frameloop={hidden ? 'never' : 'always'}
       // v0.31: antialiasing stays on in every quality (multisampling costs little on phone graphics chips, and its
@@ -454,7 +455,7 @@ export function CoachStage(props: CoachStageProps) {
         {ar && <ArScene bridge={ar} active={arActive} coachGroup={coachGroup} follow={follow} />}
         {/* the coach stays mounted when switching to AR: same model, same player, same animation */}
         <group ref={coachGroup} visible={coachShown}>
-          {coachShown && <CoachProbe />}
+          {coachShown && !props.quiet && <CoachProbe />}
           <CoachModel
             key={`${champion.id}-${discipline}`}
             coach={shownCoach}
@@ -466,6 +467,7 @@ export function CoachStage(props: CoachStageProps) {
             human={human}
             outfit={outfit}
             onOutfit={onOutfit}
+            quiet={props.quiet}
           />
           {studyActive && rigState && study && <StudyCues rig={rigState} study={study} />}
           {!studyActive && !arActive && rigState && <GroundMarks rig={rigState} player={player} southpaw={southpaw} dark={stageDark} />}
