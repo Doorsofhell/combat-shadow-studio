@@ -1,7 +1,7 @@
 # Combat Shadow Studio
 
 <!-- GÉNÉRÉ:presentation — ne pas modifier à la main, lancer « npm run docs:sync » -->
-Version **2.14.0** (2 décembre 2026) : Ton coach en 3D dans sa petite fenêtre. Version testable en ligne : https://doorsofhell.github.io/combat-shadow-studio/
+Version **2.14.1** (7 décembre 2026) : Ménage dans l’application. Version testable en ligne : https://doorsofhell.github.io/combat-shadow-studio/
 
 Application d’entraînement solo en shadow boxing, guidée par un coach 3D, pour six disciplines :
 boxe anglaise, kick-boxing, MMA, muay-thaï, jiu-jitsu brésilien et judo, sur quatre niveaux (débutant, intermédiaire, avancé, expert).

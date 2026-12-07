@@ -13,8 +13,7 @@
 .app-icon.tone-danger { color: var(--red); }
 /* light backgrounds: a little less shade so dark glyphs keep their edges */
 :root[data-theme='light'] .app-icon,
-.training .app-icon,
-.light-scope .app-icon {
+.training .app-icon {
   --icon-light: 0.24;
   --icon-shade: 0.12;
 }

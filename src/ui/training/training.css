@@ -1,19 +1,6 @@
 /* Training screen (studio that follows the menu theme), augmented reality overlay and "Décomposer" mode. */
 /* -------------------------------------------------- training */
 /* light scope (the Coach IA panel and other always-light cards): white, whatever the menus' theme */
-.light-scope {
-  --bg: #ffffff;
-  --ink: #111214;
-  --ink-2: #3d4046;
-  --muted: #5f646c;
-  --line: #e3e4e8;
-  --soft: #f3f4f6;
-  --red: #e11d2f;
-  --red-ink: #c41f35;
-  --red-soft: #fdecef;
-  color: var(--ink);
-  color-scheme: light;
-}
 
 /*
  * 0.27 (Youssef, 2026-10-20 21:48, « Suit le thème »): the training studio is no longer always white. Dark theme:
@@ -100,11 +87,6 @@
   padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left));
 }
 
-.tr-titles {
-  flex: 1;
-  min-width: 0;
-}
-
 .tr-top .title {
   font-family: var(--font-display, 'Rajdhani', 'Inter', sans-serif);
   font-weight: 700;
@@ -148,23 +130,6 @@
 
 .tr-stage canvas {
   touch-action: none;
-}
-
-.cam-btn {
-  flex-direction: column;
-  gap: 0 !important;
-  line-height: 1.1;
-}
-
-.stage-badge {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: flex-start;
 }
 
 .phase {
@@ -309,25 +274,6 @@
   background: var(--bg);
 }
 
-.tr-secondary {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 6px;
-}
-
-.tr-secondary .btn.sm {
-  line-height: 1.1;
-  font-size: 0.82em;
-  padding: 2px 6px;
-  text-wrap: balance;
-}
-
-.tr-secondary .btn.sm {
-  min-height: 44px;
-  gap: 6px;
-}
-
 .controls {
   display: grid;
   grid-template-columns: 44px 48px minmax(0, 1fr) 48px;
@@ -338,19 +284,9 @@
   width: 44px;
 }
 
-.tr-secondary .btn.on,
 .tr-camera .btn.on {
   background: var(--ink);
   color: var(--bg);
-}
-
-.tr-secondary:has(.icon-only) {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) 48px;
-  grid-auto-flow: row;
-}
-
-.tr-secondary .btn.icon-only {
-  padding: 0;
 }
 
 /* the « Caméra » zone takes the place of the teaching buttons: it never covers the coach */
@@ -358,13 +294,6 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-.cam-row {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  justify-content: space-between;
 }
 
 .tr-camera .btn.sm {
@@ -376,43 +305,6 @@
 .tr-camera .btn.icon.sm {
   width: 44px;
   padding: 0;
-}
-
-@media (max-width: 400px) {
-  .cam-reset-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  .tr-camera .btn.sm:has(.cam-reset-label) {
-    width: 44px;
-    padding: 0;
-  }
-}
-
-.cam-angle {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--ink), transparent 94%);
-}
-
-.cam-angle span {
-  flex: 1;
-  min-width: 0;
-  text-align: center;
-  font-weight: 650;
-  font-size: 0.9em;
-}
-
-.cam-angle .btn {
-  background: transparent;
 }
 
 /* séance, cumul, répétitions and progression on one compact row */
@@ -465,7 +357,6 @@
 /* immersive: only the coach, the move, its points and the main control */
 .training.immersive .tr-top .eyebrow,
 .training.immersive .tr-meta,
-.training.immersive .tr-secondary,
 .training.immersive .tr-camera,
 .training.immersive .controls .btn.icon {
   display: none;
@@ -508,13 +399,11 @@
   margin: 0 auto;
 }
 .training.immersive .tr-bottom,
-.training.immersive .stage-badge,
 .training.immersive .mark-legend,
 .training.immersive .coach-bubble.in-host {
   transition: opacity 0.25s ease;
 }
 .training.immersive.fs-idle .tr-bottom,
-.training.immersive.fs-idle .stage-badge,
 .training.immersive.fs-idle .mark-legend,
 .training.immersive.fs-idle .coach-bubble.in-host {
   opacity: 0;
@@ -530,9 +419,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .training.immersive .tr-bottom,
-    .training.immersive .stage-badge,
-  .training.immersive .mark-legend,
-  .training.immersive .coach-bubble.in-host {
+    .training.immersive .mark-legend,
+    .training.immersive .coach-bubble.in-host {
     transition: none;
   }
 }
@@ -596,17 +484,7 @@
   .tr-bottom .controls .main {
     min-height: 48px;
   }
-  .tr-secondary,
-  .tr-secondary:has(.icon-only) {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: auto;
-  }
   /* one row of controls: the secondary buttons keep their icon, the main button its full label */
-  .tr-secondary .btn.sm {
-    min-width: 44px;
-    padding: 0 10px;
-  }
   .tr-bottom .controls {
     min-width: 300px;
   }
@@ -618,10 +496,6 @@
     flex-direction: row;
     flex: 1 1 100%;
     order: -2;
-    min-width: 0;
-  }
-  .tr-camera .cam-row:first-child {
-    flex: 1;
     min-width: 0;
   }
   .tr-top {
@@ -657,19 +531,6 @@
 .study-speeds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 .study-speeds .chip { justify-content: center; padding: 0 6px; white-space: nowrap; min-width: 0; }
 .study .cue.strong { color: var(--red-ink); font-weight: 700; }
-.cam-why { font-size: 12px; color: var(--muted, #666); }
-
-
-@media (orientation: landscape) and (min-width: 560px) and (max-width: 979px) {
-  .tr-secondary .sec-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-}
 
 /* -------------------------------------------------- the coach bubble (0.25: the app's one bubble, hosted by the stage) */
 .tr-coach-slot {

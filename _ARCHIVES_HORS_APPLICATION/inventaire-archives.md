@@ -681,3 +681,17 @@ Codes des motifs :
 | `tools/generator/kadir/__pycache__/projection.cpython-313.pyc` | PYC | 10287 |
 | `tools/generator/kadir/__pycache__/rendu.cpython-313.pyc` | PYC | 7861 |
 
+
+## Ajout du 07/12/2026 (2.14.1) : `code-mort/`
+
+Ajouté à la main : `scripts/archives-inventaire.py` n'a pas été repassé depuis la 1.56.4 et refuse maintenant `anciens-modeles-3d/avant-coachs-fideles-v240/` (rangé après lui) ; il faudra lui ajouter ce motif avant de le relancer.
+
+Motif **MORT** : modules de `src/` que rien n'importe (ni l'application, ni les tests, ni les outils de build), vérifiés par parcours des imports depuis `src/main.tsx`. Hors du bundle publié avant comme après.
+
+| Chemin d'origine | Pourquoi |
+|---|---|
+| `src/three/skin.ts` | peau 0.29 : lit `public/skin/skin_detail.png` (dossier absent) ; `makeSkinUniforms` n'est appelé nulle part |
+| `src/ui/screens/features.ts` | constante `CHAMPIONS_AVAILABLE` lue nulle part |
+| `src/domain/catalog/index.ts` | fichier qui ré-exporte le dossier, aucun import |
+
+Restaurer : `git mv "_ARCHIVES_HORS_APPLICATION/code-mort/<chemin>" "<chemin>"`.
