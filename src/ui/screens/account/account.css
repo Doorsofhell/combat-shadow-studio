@@ -1,9 +1,4 @@
 /* Account screens (sign-in, profile). Tokens only, see src/ui/styles.css and docs/DESIGN.md. */
-.acc-hero {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
 .acc-avatar {
   flex: none;
   width: 72px;
@@ -77,11 +72,6 @@
   margin-top: 2px;
   accent-color: var(--red);
   flex: none;
-}
-.acc-grid3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
 }
 .acc-fields {
   padding: var(--space-3) 0;

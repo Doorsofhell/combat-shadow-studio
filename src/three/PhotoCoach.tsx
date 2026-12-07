@@ -41,6 +41,7 @@ export function PhotoCoach({
   draco,
   extendLoader,
   human,
+  quiet = false,
 }: {
   url: string;
   /** v0.31: the discipline outfit (src/three/outfit.ts) */
@@ -55,6 +56,8 @@ export function PhotoCoach({
   shadows: boolean;
   onRig: (rig: CoachRig) => void;
   onFrame: (rig: CoachRig, dt: number) => void;
+  /** 2.14.0: secondary window: no probe written for the tests (window.__cssDress belongs to the main stage) */
+  quiet?: boolean;
   /** 1.34 what the session tells the coach's behaviour (playing, paused, resting, phase): src/three/human/behavior.ts */
   human?: HumanSignals;
 }) {
@@ -239,6 +242,7 @@ export function PhotoCoach({
     if (scene.visible && expected && dressed.state === 'portee' && !hasGarment(scene)) scene.visible = false;
     // probe of the loading tests (tests/e2e/outfit-loading.spec.ts): images drawn with the coach visible but
     // the expected outfit not on its body
+    if (quiet) return;
     const w = globalThis as { __cssDress?: { shown: number; undressed: number; outfit: string | null } };
     const d = (w.__cssDress ??= { shown: 0, undressed: 0, outfit: null });
     d.outfit = expected;

@@ -16,7 +16,7 @@ Légende : **APK** = embarqué dans l'application Android et la version web ; **
 | Modèles des coachs | `public/coaches/<id>/photo.glb` et `portrait.webp` (Kadir, Amara + `photo-clean.glb`, Naël, Inaya, Victor, Kanya), catalogue `src/domain/coaches/`, licence `public/coaches/LICENSE-ROCKETBOX.txt` | APK |
 | Animations et techniques | moteur `src/engine/` (`rig.ts`, `player.ts`, `motion.ts`, limites, équilibre), poses clés `src/engine/library/`, techniques `src/domain/techniques.ts`, biomécanique `src/domain/biomech/` | APK |
 | Tenues et accessoires | `public/coaches/<id>/tenues/<discipline>.glb` (7 par coach), habillage `src/three/outfit.ts`. Tenues d'arbitre (`arbitre*.glb`) : web et outil d'illustrations seulement, hors APK (`tools/build/nativeOnly.ts`) | APK / web |
-| Textures et matériaux | intégrés aux GLB (aucune image externe) ; shaders `src/three/skin.ts`, `skinShader.ts`, `photoMaterials.ts` ; salles `public/salles/<discipline>/` | APK |
+| Textures et matériaux | intégrés aux GLB (aucune image externe) ; shaders `src/three/skinShader.ts`, `photoMaterials.ts` ; salles `public/salles/<discipline>/` | APK |
 | Programmes d'entraînement | `src/domain/programs.ts`, `programCatalog.ts`, `exercises.ts`, `session/`, catalogue `public/catalog/` (champions, combos, programmes), générés par `scripts/build-catalog.mjs`, `build-programmes.mjs` | APK |
 | Images de l'application | `public/thumbs/` (91 vignettes × 2), `public/encyclopedie/` (224), `public/emblems/`, `public/art/`, `public/icons/` | APK |
 | Ressources Android | `android/` (projet Capacitor), `capacitor.config.ts`, `src/platform/native.ts`, `scripts/android-version.mjs`, workflow `.github/workflows/android-apk.yml` | build |

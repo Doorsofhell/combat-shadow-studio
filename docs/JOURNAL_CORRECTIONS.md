@@ -6484,6 +6484,39 @@ ci-dessus sont publiées ensemble en v0.28.0 (pas de publication séparée de la
   `npx vitest run` (1 915 réussis, 1 ignoré) : TEST RÉUSSI ; `npm run build` : TEST RÉUSSI ; Playwright : NON APPLICABLE (aucun changement de l'application).
 - **Restauration** : branche `restauration/avant-impeccable` (= 2.11.1, `aff1793c`).
 
+## 2026-12-07 · v2.14.1 · Tri des fichiers inutilisés (lot à part)
+
+- **Demande** (Youssef, 02/12 puis 07/12) : « tout ce qui n'est plus utilisé doit être retiré de l'application publiée », « le tri des fichiers inutilisés comme lot à part ».
+- **Constat vérifié** (sur 2.14.0, c198156) :
+  - `public/` (557 fichiers, 127 Mo) : **aucun fichier inutilisé.** Vérifié famille par famille, noms dynamiques compris : 64 fichiers de coachs (6 `photo.glb`, `photo-clean.glb` d'Amara,
+    7 tenues par coach chargées par `CoachModel`/`preload`, 2 tenues d'arbitre pour les illustrations de l'encyclopédie, déjà hors APK, portraits et visages) ;
+    182 vignettes = 91 techniques × 2, sans orpheline ni manque ; 224 images d'encyclopédie = 112 × 2 (grande et mini), toutes citées par une fiche ou une famille ;
+    18 emblèmes (6 disciplines × 64/128/256, les trois tailles servent) ; 12 images de discipline (240 et 600) ; 46 fichiers de salles (chaque sprite cité par son `salle.json`) ;
+    catalogue, icônes PWA, décodeur Draco, page de confidentialité : tous lus.
+  - `src/` : parcours des imports depuis `src/main.tsx` (et des fichiers de `src/` lus par `tools/build` et `scripts/`) : 3 modules que **rien** n'importe, ni l'app ni les tests :
+    `src/three/skin.ts` (peau 0.29, lit `public/skin/` qui n'existe plus), `src/ui/screens/features.ts` (constante lue nulle part), `src/domain/catalog/index.ts` (ré-export sans import).
+    9 autres ne servent qu'aux tests et aux mesures du moteur : gardés (leurs tests restent), listés avec leur raison dans le nouveau test.
+  - CSS : 52 classes jamais posées par aucun écran (anciens Accueil à tuiles, barre « action-pill », caméra de séance, tableau de bord…), 7 autres citées par les tests gardées.
+  - `package.json` : `@gltf-transform/functions` (outil de développement) n'est cité nulle part ; non retiré dans ce lot (hors application publiée, à confirmer).
+- **Correction** : les 3 modules morts déplacés par `git mv` dans `_ARCHIVES_HORS_APPLICATION/code-mort/src/…` (rien supprimé, section ajoutée à l'inventaire) ; 111 règles CSS
+  retirées (outil postcss : une règle part seulement si chacun de ses sélecteurs vise une classe morte). CSS publié : 197 170 → 185 038 octets (−12,1 Ko, −6 %), 47,1 → 45,2 Ko compressé.
+  Nouveau test `src/boot/__tests__/modules-morts-v2141.test.ts` : échoue si un module de `src/` n'est plus atteint (vérifié : il échoue quand `skin.ts` est remis).
+- **Contrôle « rien ne change à l'écran »** : positions, tailles, couleurs, polices, affichage et opacité de chaque élément de 12 écrans (Accueil, Entraîner, Progrès, Compte, Techniques,
+  Chrono, Encyclopédie, Réglages, Ton coach, Discipline, Objectifs, Programmes), avant et après, 393×851. Premier passage : les icônes de l'Accueil et de Progrès passaient de 20 à 21 px.
+  Cause : la règle `.home-v2 :is(.home-ask, .home-row, .home-round, .home-go) svg` avait été retirée entière à cause de `.home-ask` (morte) dans son `:is()`. Remise sans `.home-ask`.
+  Second passage : identique partout ; seul écart, la largeur du numéro de version « v2.14.1 » dans l'en-tête (Programmes : 4 écarts d'un pixel, présents aussi entre deux passages de l'ancienne version).
+- **Fichiers** : `src/ui/{styles.css,training/training.css,screens/train.css,screens/account/account.css,icons/icons.css}`, `_ARCHIVES_HORS_APPLICATION/{code-mort/…,inventaire-archives.md}`,
+  `src/boot/__tests__/modules-morts-v2141.test.ts`, `docs/ARCHITECTURE.md`, `src/three/{CoachStage,CoachModel,PhotoCoach}.tsx`, `src/domain/releases.ts`, `package.json`, README/ETAT (docs:sync).
+- **Limite** : `scripts/archives-inventaire.py` n'a pas été repassé depuis la 1.56.4 et refuse un dossier archivé depuis (`anciens-modeles-3d/avant-coachs-fideles-v240/`) : section de l'inventaire
+  ajoutée à la main, script à compléter plus tard.
+- **Régression de la 2.14.0 trouvée par la CI et corrigée dans ce lot** (aucun test affaibli) : la petite fenêtre 3D du coach (`CoachLive`) était une seconde scène complète. Elle posait
+  `data-coach` / `data-room` sur son canvas et réécrivait la sonde globale `window.__cssDress` (la tenue « attendue ») avec la discipline du profil. Résultat : `outfit-loading.spec:44`
+  voyait deux scènes (`[data-coach]` ambigu, puis « boxe » à la place de « muaythai »), sans effet visible pour l'utilisateur. Correctif : la prop `quiet` (déjà là pour les sondes de caméra)
+  coupe aussi `data-coach`/`data-room` (`CoachStage`), la sonde de première image (`CoachProbe`) et `__cssDress` (`PhotoCoach` via `CoachModel`). Vérifié : `outfit-loading`,
+  `training-layout:442` et `choix-coach-v270:47` réussis (TEST RÉUSSI). `panneau-coach:329` reste rouge sur CI comme avant (fluidité sans carte graphique).
+- **Restauration** : branche `restauration/avant-tri-v2141` (= 2.14.0, c198156).
+- **Tests** : tsc propre ; Vitest 1920 réussis, 1 ignoré (TEST RÉUSSI) ; build réussi ; comparaison des 12 écrans (TEST RÉUSSI) ; Playwright : CI (informatif).
+
 ## 2026-12-02 · v2.14.0 · Humaniser les coachs : la petite fenêtre du coach en 3D, selon la discipline
 
 - **Demande** (Youssef, 02/12) : « utiliser la scène 3D dans les petites fenêtres de sélection de coach, dynamique à chaque changement de discipline ;

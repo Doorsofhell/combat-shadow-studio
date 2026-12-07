@@ -49,6 +49,17 @@ const withCategories = (r: Draft): Release => ({ ...r, categories: ORDER.filter(
 export const RELEASES: readonly Release[] = (
   [
     {
+      version: '2.14.1',
+      releaseDate: '2026-12-07',
+      title: 'Ménage dans l’application',
+      isMajor: false,
+      changes: [
+        { category: 'ameliorations', text: 'L’application ne charge plus des centaines de lignes de mise en page qui ne servaient plus à aucun écran. Rien ne change à l’écran.' },
+        { category: 'ameliorations', text: 'Trois fichiers de code que rien n’utilisait sont rangés hors de l’application. Les images, les modèles 3D et les tenues sont tous utilisés : aucun n’est retiré.' },
+      ],
+      links: [],
+    },
+    {
       version: '2.14.0',
       releaseDate: '2026-12-02',
       title: 'Ton coach en 3D dans sa petite fenêtre',
